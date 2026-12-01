@@ -1,0 +1,21 @@
+name: Verify evidence contracts
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.mjs
+      - name: Reproduce the committed evidence
+        run: |
+          node cli.mjs --out /tmp/evidence-fault
+          node cli.mjs --runner reference --out /tmp/evidence-reference
+          diff -r examples/fault-injected /tmp/evidence-fault
+          diff -r examples/reference /tmp/evidence-reference
