@@ -6,6 +6,10 @@ Product owner and developer: **Alihan ARICA**. Independent software, built with 
 
 [Open the live lab](https://alihanarica.github.io/resolution-evidence-lab/) · [Run a workshop](docs/workshop.md) · [Measurement contract](docs/measurement.md) · [Bring observations](docs/adapter.md)
 
+![Live browser interface with fault-injected evidence](docs/live-preview.jpg)
+
+*Actual browser capture of the live sandbox. All cases and amounts are synthetic.*
+
 ![Evidence summary from the two executable synthetic runners](docs/evidence-preview.svg)
 
 ## A concrete problem
