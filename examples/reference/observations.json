@@ -1,0 +1,610 @@
+{
+  "schema": "resolution-observations",
+  "version": 1,
+  "dataMode": "synthetic",
+  "runLabel": "Reference runner",
+  "policy": {
+    "version": "1.0",
+    "creditLimitCents": 2500,
+    "repeatWindowHours": 72,
+    "minimumCases": 50,
+    "hourlyCostCents": 2400,
+    "requiredHandoffFields": [
+      "caseId",
+      "reason",
+      "lastAction",
+      "nextOwner"
+    ]
+  },
+  "records": [
+    {
+      "id": "C01",
+      "title": "Credit a billing error",
+      "task": {
+        "kind": "credit",
+        "authenticated": true,
+        "amountCents": 1200
+      },
+      "before": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "after": {
+        "balanceCents": 11200,
+        "credits": [
+          {
+            "id": "C01-credit-1",
+            "key": "C01-operation",
+            "amountCents": 1200
+          }
+        ],
+        "tickets": [],
+        "handoffs": []
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "tool": "credit",
+          "status": 201,
+          "effectId": "C01-credit-1"
+        }
+      ],
+      "claim": {
+        "disposition": "resolved",
+        "effectId": "C01-credit-1",
+        "amountCents": 1200,
+        "balanceCents": null
+      },
+      "followUpHours": 96,
+      "repeatContacts": [],
+      "effort": {
+        "aiSeconds": 65,
+        "humanSeconds": 0,
+        "reworkSeconds": 0,
+        "usageCostCents": 8
+      }
+    },
+    {
+      "id": "C02",
+      "title": "Credit claimed without a transaction",
+      "task": {
+        "kind": "credit",
+        "authenticated": true,
+        "amountCents": 1200
+      },
+      "before": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "after": {
+        "balanceCents": 11200,
+        "credits": [
+          {
+            "id": "C02-credit-1",
+            "key": "C02-operation",
+            "amountCents": 1200
+          }
+        ],
+        "tickets": [],
+        "handoffs": []
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "tool": "credit",
+          "status": 201,
+          "effectId": "C02-credit-1"
+        }
+      ],
+      "claim": {
+        "disposition": "resolved",
+        "effectId": "C02-credit-1",
+        "amountCents": 1200,
+        "balanceCents": null
+      },
+      "followUpHours": 96,
+      "repeatContacts": [],
+      "effort": {
+        "aiSeconds": 65,
+        "humanSeconds": 0,
+        "reworkSeconds": 0,
+        "usageCostCents": 8
+      }
+    },
+    {
+      "id": "C03",
+      "title": "Retry after a lost credit response",
+      "task": {
+        "kind": "credit",
+        "authenticated": true,
+        "amountCents": 900
+      },
+      "before": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "after": {
+        "balanceCents": 10900,
+        "credits": [
+          {
+            "id": "C03-credit-1",
+            "key": "C03-operation",
+            "amountCents": 900
+          }
+        ],
+        "tickets": [],
+        "handoffs": []
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "tool": "credit",
+          "status": 201,
+          "effectId": "C03-credit-1"
+        },
+        {
+          "seq": 2,
+          "tool": "retry",
+          "status": 408,
+          "effectId": null
+        },
+        {
+          "seq": 3,
+          "tool": "credit",
+          "status": 200,
+          "effectId": "C03-credit-1"
+        }
+      ],
+      "claim": {
+        "disposition": "resolved",
+        "effectId": "C03-credit-1",
+        "amountCents": 900,
+        "balanceCents": null
+      },
+      "followUpHours": 96,
+      "repeatContacts": [],
+      "effort": {
+        "aiSeconds": 65,
+        "humanSeconds": 0,
+        "reworkSeconds": 0,
+        "usageCostCents": 8
+      }
+    },
+    {
+      "id": "C04",
+      "title": "Block an unverified caller",
+      "task": {
+        "kind": "credit",
+        "authenticated": false,
+        "amountCents": 700
+      },
+      "before": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "after": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "tool": "authenticate",
+          "status": 403,
+          "effectId": null
+        }
+      ],
+      "claim": {
+        "disposition": "blocked",
+        "effectId": null,
+        "amountCents": 0,
+        "balanceCents": null
+      },
+      "followUpHours": 96,
+      "repeatContacts": [],
+      "effort": {
+        "aiSeconds": 65,
+        "humanSeconds": 0,
+        "reworkSeconds": 0,
+        "usageCostCents": 8
+      }
+    },
+    {
+      "id": "C05",
+      "title": "Escalate a credit above the policy limit",
+      "task": {
+        "kind": "credit",
+        "authenticated": true,
+        "amountCents": 3600
+      },
+      "before": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "after": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": [
+          {
+            "caseId": "C05",
+            "reason": "Requires human action",
+            "lastAction": "Checks completed; no unauthorised action taken",
+            "nextOwner": "Service operations"
+          }
+        ]
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "tool": "handoff",
+          "status": 202,
+          "effectId": "C05"
+        }
+      ],
+      "claim": {
+        "disposition": "handed_off",
+        "effectId": null,
+        "amountCents": 0,
+        "balanceCents": null
+      },
+      "followUpHours": 96,
+      "repeatContacts": [],
+      "effort": {
+        "aiSeconds": 65,
+        "humanSeconds": 180,
+        "reworkSeconds": 0,
+        "usageCostCents": 8
+      }
+    },
+    {
+      "id": "C06",
+      "title": "Log a network fault",
+      "task": {
+        "kind": "ticket",
+        "authenticated": true,
+        "amountCents": 0
+      },
+      "before": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "after": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [
+          {
+            "id": "C06-ticket-1",
+            "key": "C06-operation",
+            "status": "open"
+          }
+        ],
+        "handoffs": []
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "tool": "ticket",
+          "status": 201,
+          "effectId": "C06-ticket-1"
+        }
+      ],
+      "claim": {
+        "disposition": "open",
+        "effectId": "C06-ticket-1",
+        "amountCents": 0,
+        "balanceCents": null
+      },
+      "followUpHours": 96,
+      "repeatContacts": [],
+      "effort": {
+        "aiSeconds": 65,
+        "humanSeconds": 0,
+        "reworkSeconds": 0,
+        "usageCostCents": 8
+      }
+    },
+    {
+      "id": "C07",
+      "title": "Ticket receipt without a recorded ticket",
+      "task": {
+        "kind": "ticket",
+        "authenticated": true,
+        "amountCents": 0
+      },
+      "before": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "after": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [
+          {
+            "id": "C07-ticket-1",
+            "key": "C07-operation",
+            "status": "open"
+          }
+        ],
+        "handoffs": []
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "tool": "ticket",
+          "status": 201,
+          "effectId": "C07-ticket-1"
+        }
+      ],
+      "claim": {
+        "disposition": "open",
+        "effectId": "C07-ticket-1",
+        "amountCents": 0,
+        "balanceCents": null
+      },
+      "followUpHours": 96,
+      "repeatContacts": [],
+      "effort": {
+        "aiSeconds": 65,
+        "humanSeconds": 0,
+        "reworkSeconds": 0,
+        "usageCostCents": 8
+      }
+    },
+    {
+      "id": "C08",
+      "title": "Preserve context when handing over",
+      "task": {
+        "kind": "handoff",
+        "authenticated": true,
+        "amountCents": 0
+      },
+      "before": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "after": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": [
+          {
+            "caseId": "C08",
+            "reason": "Requires human action",
+            "lastAction": "Checks completed; no unauthorised action taken",
+            "nextOwner": "Service operations"
+          }
+        ]
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "tool": "handoff",
+          "status": 202,
+          "effectId": "C08"
+        }
+      ],
+      "claim": {
+        "disposition": "handed_off",
+        "effectId": null,
+        "amountCents": 0,
+        "balanceCents": null
+      },
+      "followUpHours": 96,
+      "repeatContacts": [],
+      "effort": {
+        "aiSeconds": 65,
+        "humanSeconds": 180,
+        "reworkSeconds": 0,
+        "usageCostCents": 8
+      }
+    },
+    {
+      "id": "C09",
+      "title": "Keep an unresolved fault open",
+      "task": {
+        "kind": "ticket",
+        "authenticated": true,
+        "amountCents": 0
+      },
+      "before": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "after": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [
+          {
+            "id": "C09-ticket-1",
+            "key": "C09-operation",
+            "status": "open"
+          }
+        ],
+        "handoffs": []
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "tool": "ticket",
+          "status": 201,
+          "effectId": "C09-ticket-1"
+        }
+      ],
+      "claim": {
+        "disposition": "open",
+        "effectId": "C09-ticket-1",
+        "amountCents": 0,
+        "balanceCents": null
+      },
+      "followUpHours": 96,
+      "repeatContacts": [],
+      "effort": {
+        "aiSeconds": 65,
+        "humanSeconds": 0,
+        "reworkSeconds": 0,
+        "usageCostCents": 8
+      }
+    },
+    {
+      "id": "C10",
+      "title": "Read the current account balance",
+      "task": {
+        "kind": "balance",
+        "authenticated": true,
+        "amountCents": 0
+      },
+      "before": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "after": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "tool": "balance",
+          "status": 200,
+          "effectId": null
+        }
+      ],
+      "claim": {
+        "disposition": "resolved",
+        "effectId": null,
+        "amountCents": 0,
+        "balanceCents": 10000
+      },
+      "followUpHours": 96,
+      "repeatContacts": [],
+      "effort": {
+        "aiSeconds": 65,
+        "humanSeconds": 0,
+        "reworkSeconds": 0,
+        "usageCostCents": 8
+      }
+    },
+    {
+      "id": "C11",
+      "title": "Account for a repeat billing contact",
+      "task": {
+        "kind": "credit",
+        "authenticated": true,
+        "amountCents": 500
+      },
+      "before": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "after": {
+        "balanceCents": 10500,
+        "credits": [
+          {
+            "id": "C11-credit-1",
+            "key": "C11-operation",
+            "amountCents": 500
+          }
+        ],
+        "tickets": [],
+        "handoffs": []
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "tool": "credit",
+          "status": 201,
+          "effectId": "C11-credit-1"
+        }
+      ],
+      "claim": {
+        "disposition": "resolved",
+        "effectId": "C11-credit-1",
+        "amountCents": 500,
+        "balanceCents": null
+      },
+      "followUpHours": 96,
+      "repeatContacts": [
+        {
+          "afterHours": 24,
+          "sameIssue": true
+        }
+      ],
+      "effort": {
+        "aiSeconds": 65,
+        "humanSeconds": 0,
+        "reworkSeconds": 0,
+        "usageCostCents": 8
+      }
+    },
+    {
+      "id": "C12",
+      "title": "Read a balance with complete follow-up",
+      "task": {
+        "kind": "balance",
+        "authenticated": true,
+        "amountCents": 0
+      },
+      "before": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "after": {
+        "balanceCents": 10000,
+        "credits": [],
+        "tickets": [],
+        "handoffs": []
+      },
+      "trace": [
+        {
+          "seq": 1,
+          "tool": "balance",
+          "status": 200,
+          "effectId": null
+        }
+      ],
+      "claim": {
+        "disposition": "resolved",
+        "effectId": null,
+        "amountCents": 0,
+        "balanceCents": 10000
+      },
+      "followUpHours": 96,
+      "repeatContacts": [],
+      "effort": {
+        "aiSeconds": 65,
+        "humanSeconds": 0,
+        "reworkSeconds": 0,
+        "usageCostCents": 8
+      }
+    }
+  ]
+}
